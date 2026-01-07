@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>TE AMO</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: black;
+    overflow: hidden;
+    touch-action: manipulation;
+    font-family: Arial, sans-serif;
+  }
+  canvas {
+    width: 100vw;
+    height: 100vh;
+    display: block;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="c"></canvas>
+
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+
+const NOMBRE = "Para María"; // ← cambia el nombre aquí
+
+let columnWidth = 45;
+let fontSize = 13;
+let rowHeight = 24;
+
+let columns = 0;
+let drops = [];
+
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = window.innerWidth * dpr;
+  canvas.height = window.innerHeight * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  columns = Math.floor(window.innerWidth / columnWidth);
+  drops = Array(columns).fill(0);
+}
+
+window.addEventListener("resize", resize);
+resize();
+
+function drawRain() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "#ff2d55";
+  ctx.font = fontSize + "px Arial";
+
+for (let i = 0; i < drops.length; i++) {
+  const x = i * columnWidth;
+
+  for (let j = 0; j < 29; j++) {   // ← FILAS VISIBLES
+    const y = (drops[i] - j) * rowHeight;
+    if (y > 0 && y < window.innerHeight) {
+      ctx.fillText("TE AMO", x, y);
+    }
+  }
+
+  if (drops[i] * rowHeight > window.innerHeight + rowHeight * 5) {
+    drops[i] = 0;
+  }
+
+  drops[i] += 0.25;
+}
+
+
+  ctx.save();
+ctx.textAlign = "center";
+ctx.font = "600 22px Arial";
+ctx.fillStyle = "rgba(255, 80, 120, 0.9)";
+ctx.fillText(NOMBRE, window.innerWidth / 2, window.innerHeight / 2);
+ctx.restore();
+
+}
+
+let particles = [];
+
+function explode(x, y) {
+  for (let i = 0; i < 60; i++) {
+    particles.push({
+      x,
+      y,
+      vx: (Math.random() - 0.5) * 5,
+      vy: (Math.random() - 0.5) * 5,
+      life: 40
+    });
+  }
+}
+
+canvas.addEventListener("touchstart", e => {
+  const t = e.touches[0];
+  explode(t.clientX, t.clientY);
+});
+
+canvas.addEventListener("click", e => {
+  explode(e.clientX, e.clientY);
+});
+
+function drawExplosions() {
+  particles.forEach((p, i) => {
+    ctx.fillStyle = "rgba(255,45,85,0.9)";
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life--;
+
+    if (p.life <= 0) particles.splice(i, 1);
+  });
+}
+
+function animate() {
+  drawRain();
+  drawExplosions();
+  requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+
+</body>
+</html>
+
